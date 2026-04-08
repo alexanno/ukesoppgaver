@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ukeoppgaver</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFF8EE;
+    --card: #FFFFFF;
+    --green: #4CAF7D;
+    --green-light: #E8F7EF;
+    --orange: #FF8C42;
+    --orange-light: #FFF0E6;
+    --blue: #4A90D9;
+    --blue-light: #EAF3FC;
+    --yellow: #F7C948;
+    --yellow-light: #FFFAE8;
+    --text: #2B2B2B;
+    --muted: #888;
+    --border: #EEE;
+    --radius: 16px;
+    --shadow: 0 4px 20px rgba(0,0,0,0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 32px 16px 48px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  header h1 {
+    font-family: 'Baloo 2', cursive;
+    font-size: 2.8rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  header h1 span {
+    color: var(--orange);
+  }
+
+  header p {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  .month-label {
+    display: inline-block;
+    background: var(--orange);
+    color: #fff;
+    font-family: 'Baloo 2', cursive;
+    font-weight: 600;
+    font-size: 1.1rem;
+    padding: 4px 20px;
+    border-radius: 100px;
+    margin-top: 10px;
+    letter-spacing: 0.03em;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+  }
+
+  .legend-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+  }
+
+  .dot-kelvin { background: var(--blue); }
+  .dot-støv { background: var(--orange); }
+  .dot-middag { background: var(--green); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .week-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: transform 0.15s ease;
+  }
+
+  .week-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .week-header {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .week-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+
+  .tasks {
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .task {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: opacity 0.15s, transform 0.1s;
+    position: relative;
+  }
+
+  .task:active { transform: scale(0.97); }
+
+  .task.kelvin { background: var(--blue-light); color: #2665A3; }
+  .task.støv   { background: var(--orange-light); color: #C0592A; }
+  .task.middag { background: var(--green-light); color: #2E7A51; }
+
+  .task-icon {
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+
+  .task-label { flex: 1; line-height: 1.2; }
+  .task-day {
+    font-size: 0.78rem;
+    font-weight: 700;
+    opacity: 0.65;
+    margin-top: 2px;
+  }
+
+  .checkbox {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2.5px solid currentColor;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, border-color 0.15s;
+    opacity: 0.5;
+  }
+
+  .task.done .checkbox {
+    background: currentColor;
+    opacity: 1;
+  }
+
+  .task.done .checkbox::after {
+    content: '✓';
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+
+  .task.done .task-label {
+    text-decoration: line-through;
+    opacity: 0.55;
+  }
+
+  .progress-bar-wrap {
+    padding: 0 20px 16px;
+  }
+
+  .progress-bg {
+    background: #F0F0F0;
+    border-radius: 100px;
+    height: 7px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--green), var(--yellow));
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+
+  .month-summary {
+    max-width: 1100px;
+    margin: 28px auto 0;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .summary-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.2rem;
+    font-weight: 800;
+  }
+
+  .summary-stats {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Baloo 2', cursive;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  .stat.green .stat-num { color: var(--green); }
+  .stat.orange .stat-num { color: var(--orange); }
+  .stat.blue .stat-num { color: var(--blue); }
+
+  .star-banner {
+    display: none;
+    text-align: center;
+    padding: 10px;
+    font-size: 1.5rem;
+    animation: pop 0.4s ease;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0.5); opacity: 0; }
+    80% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .reset-btn {
+    background: none;
+    border: 2px solid var(--border);
+    border-radius: 100px;
+    padding: 8px 20px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    color: var(--muted);
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .reset-btn:hover { border-color: var(--orange); color: var(--orange); }
+
+  /* Goal bar */
+  .goal-bar-section {
+    max-width: 1100px;
+    margin: 16px auto 0;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px 28px;
+  }
+
+  .goal-bar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .goal-bar-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+
+  .goal-bar-pct {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--green);
+    transition: color 0.3s;
+  }
+
+  .goal-bar-pct.warn { color: var(--orange); }
+
+  .goal-track {
+    position: relative;
+    background: #F0F0F0;
+    border-radius: 100px;
+    height: 18px;
+    overflow: visible;
+  }
+
+  .goal-fill {
+    height: 100%;
+    border-radius: 100px;
+    transition: width 0.4s ease, background 0.4s;
+    background: linear-gradient(90deg, var(--orange), var(--yellow));
+  }
+
+  .goal-fill.reached {
+    background: linear-gradient(90deg, var(--green), #8FD14F);
+  }
+
+  /* 75% target marker */
+  .goal-marker {
+    position: absolute;
+    top: -5px;
+    bottom: -5px;
+    left: 75%;
+    width: 3px;
+    background: var(--text);
+    border-radius: 2px;
+    opacity: 0.25;
+  }
+
+  .goal-marker::after {
+    content: '75%';
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .goal-bar-caption {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .goal-achieved-banner {
+    display: none;
+    margin-top: 12px;
+    background: var(--green-light);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-weight: 700;
+    color: #2E7A51;
+    font-size: 1rem;
+    text-align: center;
+    animation: pop 0.4s ease;
+  }
+
+  @media (max-width: 600px) {
+    header h1 { font-size: 2rem; }
+    .grid { grid-template-columns: 1fr; }
+    .goal-bar-section { padding: 16px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Mine <span>Ukeoppgaver</span> 🌟</h1>
+  <p>Klikk på en oppgave når du har gjort den!</p>
+</header>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot dot-kelvin"></div> Tur med Kelvin</div>
+  <div class="legend-item"><div class="legend-dot dot-støv"></div> Støvsuge 1. etasje</div>
+  <div class="legend-item"><div class="legend-dot dot-middag"></div> Lage middag</div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="month-summary">
+  <div>
+    <div class="summary-title">📊 Månedsoversikt</div>
+    <div style="font-size:0.85rem;color:var(--muted);margin-top:4px;">Totalt denne måneden</div>
+  </div>
+  <div class="summary-stats">
+    <div class="stat blue">
+      <div class="stat-num" id="stat-kelvin">0/4</div>
+      <div class="stat-label">Kelvin-turer</div>
+    </div>
+    <div class="stat orange">
+      <div class="stat-num" id="stat-støv">0/2</div>
+      <div class="stat-label">Støvsuget</div>
+    </div>
+    <div class="stat green">
+      <div class="stat-num" id="stat-middag">0/3</div>
+      <div class="stat-label">Middager laget</div>
+    </div>
+  </div>
+  <button class="reset-btn" onclick="resetAll()">↺ Nullstill alt</button>
+</div>
+
+<div class="goal-bar-section">
+  <div class="goal-bar-header">
+    <div>
+      <div class="goal-bar-title">💰 Ukeslønn-mål</div>
+      <div class="goal-bar-caption">Snitt fullføring per uke — mål: 75% eller mer</div>
+    </div>
+    <div class="goal-bar-pct warn" id="goal-pct-label">0%</div>
+  </div>
+  <div class="goal-track">
+    <div class="goal-fill" id="goal-fill" style="width:0%"></div>
+    <div class="goal-marker"></div>
+  </div>
+  <div class="goal-achieved-banner" id="goal-achieved-banner">
+    🎉 Bra jobba! Du har tjent ukeslønnen denne måneden!
+  </div>
+</div>
+
+<script>
+  const WEEKS = 4;
+  const støvWeeks = [0, 2]; // alternating: week 1 and 3
+  const GOAL_PCT = 75;
+
+  function getState() {
+    try { return JSON.parse(localStorage.getItem('ukeoppgaver') || '{}'); } catch { return {}; }
+  }
+
+  function saveState(s) {
+    localStorage.setItem('ukeoppgaver', JSON.stringify(s));
+  }
+
+  function toggleTask(id) {
+    const s = getState();
+    s[id] = !s[id];
+    saveState(s);
+    render();
+  }
+
+  function resetAll() {
+    if (confirm('Nullstill alle oppgaver?')) { localStorage.removeItem('ukeoppgaver'); render(); }
+  }
+
+  function render() {
+    const state = getState();
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+
+    let totalKelvin = 0, totalStøv = 0, totalMiddag = 0;
+    let weekPcts = [];
+
+    for (let i = 0; i < WEEKS; i++) {
+      const card = document.createElement('div');
+      card.className = 'week-card';
+
+      const header = document.createElement('div');
+      header.className = 'week-header';
+      header.innerHTML = `<div class="week-title">Uke ${i + 1}</div>`;
+      card.appendChild(header);
+
+      const tasks = document.createElement('div');
+      tasks.className = 'tasks';
+      const weekTasks = [];
+
+      // Kelvin: every week, on Wednesday
+      const kidKelvin = `kelvin-${i}`;
+      const doneKelvin = !!state[kidKelvin];
+      if (doneKelvin) totalKelvin++;
+      weekTasks.push({ id: kidKelvin, type: 'kelvin', icon: '🐕', label: 'Tur med Kelvin', day: 'Onsdag', done: doneKelvin });
+
+      // Støvsuge: alternating weeks
+      if (støvWeeks.includes(i)) {
+        const kid = `støv-${i}`;
+        const done = !!state[kid];
+        if (done) totalStøv++;
+        weekTasks.push({ id: kid, type: 'støv', icon: '🧹', label: 'Støvsuge 1. etasje', day: 'Når som helst i uka', done });
+      }
+
+      // Middag: once per week for first 3 weeks
+      if (i < 3) {
+        const kid = `middag-${i}`;
+        const done = !!state[kid];
+        if (done) totalMiddag++;
+        weekTasks.push({ id: kid, type: 'middag', icon: '🍳', label: 'Lage middag', day: 'Velg dag selv', done });
+      }
+
+      weekTasks.forEach(t => {
+        const el = document.createElement('div');
+        el.className = `task ${t.type}${t.done ? ' done' : ''}`;
+        el.innerHTML = `
+          <div class="task-icon">${t.icon}</div>
+          <div class="task-label">
+            <div>${t.label}</div>
+            <div class="task-day">${t.day}</div>
+          </div>
+          <div class="checkbox"></div>
+        `;
+        el.addEventListener('click', () => toggleTask(t.id));
+        tasks.appendChild(el);
+      });
+
+      card.appendChild(tasks);
+
+      const total = weekTasks.length;
+      const done = weekTasks.filter(t => t.done).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      weekPcts.push(pct);
+
+      const bar = document.createElement('div');
+      bar.className = 'progress-bar-wrap';
+      bar.innerHTML = `<div class="progress-bg"><div class="progress-fill" style="width:${pct}%"></div></div>`;
+      card.appendChild(bar);
+
+      grid.appendChild(card);
+    }
+
+    document.getElementById('stat-kelvin').textContent = `${totalKelvin}/4`;
+    document.getElementById('stat-støv').textContent = `${totalStøv}/2`;
+    document.getElementById('stat-middag').textContent = `${totalMiddag}/3`;
+
+    // Goal bar: average weekly completion
+    const avgPct = Math.round(weekPcts.reduce((a, b) => a + b, 0) / weekPcts.length);
+    const reached = avgPct >= GOAL_PCT;
+
+    const fill = document.getElementById('goal-fill');
+    const label = document.getElementById('goal-pct-label');
+    const banner = document.getElementById('goal-achieved-banner');
+
+    // Cap bar at 100% visually
+    fill.style.width = Math.min(avgPct, 100) + '%';
+    fill.classList.toggle('reached', reached);
+
+    label.textContent = avgPct + '%';
+    label.classList.toggle('warn', !reached);
+
+    banner.style.display = reached ? 'block' : 'none';
+  }
+
+  render();
+</script>
+</body>
+</html>
